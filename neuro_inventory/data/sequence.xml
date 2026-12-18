@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
-        <record id="sequence_inventory_item" model="ir.sequence">
-            <field name="name">Inventory Item</field>
-            <field name="code">inventory.item</field>
-            <field name="prefix">INV/%(year)s/</field>
+        <record id="sequence_neuro_inventory_inspection" model="ir.sequence">
+            <field name="name">NEURO Inventory Inspection</field>
+            <field name="code">neuro.inventory.inspection</field>
+            <field name="prefix">NINSP/%(year)s/</field>
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>

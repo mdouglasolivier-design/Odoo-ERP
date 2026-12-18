@@ -1,28 +1,26 @@
 {
     "name": "NEURO Inventory Management",
-    "summary": "Extended inventory management for NEURO ERP",
+    "summary": "Inventory handling, stock counts, and quality inspections",
     "description": """
-        
-        Initial features:
-        - Storage classification
-        - Quality inspection requirements
-        - Product handling instructions
+Manage product storage requirements, record inspections, and apply stock counts
+through Odoo's native inventory adjustment workflow.
     """,
-
     "version": "19.0.1.0.0",
     "category": "Inventory",
     "author": "NEURO ERP",
     "license": "LGPL-3",
-
-    "depends": [
-        "stock",
-    ],
-
+    "depends": ["stock", "web"],
     "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "data/sequence.xml",
+        "views/core_views.xml",
         "views/product_template_views.xml",
+        "views/menus.xml",
+        "report/reports.xml",
     ],
-
+    "demo": ["demo/demo.xml"],
     "installable": True,
-    "application": False,
+    "application": True,
     "auto_install": False,
 }

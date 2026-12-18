@@ -1,43 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="action_report_inventory_item" model="ir.actions.report">
-        <field name="name">Inventory Item</field>
-        <field name="model">inventory.item</field>
+    <record id="action_report_neuro_inventory_inspection"
+            model="ir.actions.report">
+        <field name="name">Quality Inspection</field>
+        <field name="model">neuro.inventory.inspection</field>
         <field name="report_type">qweb-pdf</field>
-        <field name="report_name">inventory.report_inventory_item</field>
-        <field name="report_file">inventory.report_inventory_item</field>
-        <field name="binding_model_id" ref="model_inventory_item"/>
+        <field name="report_name">neuro_inventory.report_inspection</field>
+        <field name="report_file">neuro_inventory.report_inspection</field>
+        <field name="binding_model_id" ref="model_neuro_inventory_inspection"/>
         <field name="binding_type">report</field>
     </record>
 
-    <template id="report_inventory_item">
+    <template id="report_inspection">
         <t t-call="web.html_container">
-            <t t-foreach="docs" t-as="item">
+            <t t-foreach="docs" t-as="inspection">
                 <t t-call="web.external_layout">
                     <div class="page">
-                        <h2 t-field="item.name"/>
+                        <h2>
+                            Quality Inspection:
+                            <span t-field="inspection.name"/>
+                        </h2>
                         <table class="table table-sm">
                             <tr>
-                                <th>Reference</th>
-                                <td t-field="item.reference"/>
+                                <th>Product</th>
+                                <td t-field="inspection.product_id"/>
+                            </tr>
+                            <tr t-if="inspection.lot_id">
+                                <th>Lot / Serial Number</th>
+                                <td t-field="inspection.lot_id"/>
                             </tr>
                             <tr>
-                                <th>Quantity</th>
-                                <td t-field="item.quantity"/>
+                                <th>Inspection Date</th>
+                                <td t-field="inspection.inspection_date"/>
                             </tr>
                             <tr>
-                                <th>Minimum Quantity</th>
-                                <td t-field="item.minimum_quantity"/>
+                                <th>Sample Quantity</th>
+                                <td t-field="inspection.sample_quantity"/>
                             </tr>
                             <tr>
-                                <th>Unit Cost</th>
-                                <td t-field="item.unit_cost"/>
+                                <th>Inspector</th>
+                                <td t-field="inspection.inspector_id"/>
                             </tr>
                             <tr>
-                                <th>Valuation</th>
-                                <td t-field="item.valuation"/>
+                                <th>Result</th>
+                                <td t-field="inspection.state"/>
                             </tr>
                         </table>
+                        <div t-if="inspection.notes">
+                            <strong>Findings</strong>
+                            <p t-field="inspection.notes"/>
+                        </div>
                     </div>
                 </t>
             </t>

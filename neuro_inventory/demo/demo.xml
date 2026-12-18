@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="demo_product_chilled" model="product.template">
+            <field name="name">Demo Chilled Product</field>
+            <field name="is_storable">True</field>
+            <field name="neuro_storage_class">chilled</field>
+            <field name="neuro_requires_quality_check">True</field>
+            <field name="neuro_handling_instructions">
+                Keep refrigerated. Inspect packaging before use.
+            </field>
+        </record>
+        <record id="demo_product_fragile" model="product.template">
+            <field name="name">Demo Fragile Product</field>
+            <field name="is_storable">True</field>
+            <field name="neuro_storage_class">fragile</field>
+            <field name="neuro_handling_instructions">
+                Handle with care. Do not stack.
+            </field>
+        </record>
+    </data>
+</odoo>

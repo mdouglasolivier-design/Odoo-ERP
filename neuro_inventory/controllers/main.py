@@ -2,17 +2,17 @@ from odoo import http
 from odoo.http import request
 
 
-class InventoryController(http.Controller):
+class InventoryInspectionController(http.Controller):
     @http.route(
-        "/inventory/items",
-        type="json",
+        "/neuro_inventory/inspections",
+        type="jsonrpc",
         auth="user",
         methods=["POST"],
     )
-    def list_items(self):
-        items = request.env["inventory.item"].search_read(
-            [("active", "=", True)],
-            ["name", "reference", "quantity", "minimum_quantity", "is_low_stock"],
-            order="name, id",
+    def list_inspections(self):
+        return request.env["neuro.inventory.inspection"].search_read(
+            [],
+            ["name", "product_id", "lot_id", "inspection_date", "state"],
+            order="inspection_date desc, id desc",
+            limit=100,
         )
-        return {"items": items}

@@ -1,1 +1,1 @@
-from . import example_wizard
+from . import stock_adjustment

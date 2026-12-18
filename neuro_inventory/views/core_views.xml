@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_neuro_inventory_inspection_list" model="ir.ui.view">
+        <field name="name">neuro.inventory.inspection.list</field>
+        <field name="model">neuro.inventory.inspection</field>
+        <field name="arch" type="xml">
+            <list string="Quality Inspections"
+                  decoration-success="state == 'passed'"
+                  decoration-danger="state == 'failed'">
+                <field name="name"/>
+                <field name="inspection_date"/>
+                <field name="product_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="sample_quantity"/>
+                <field name="inspector_id" optional="hide"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_neuro_inventory_inspection_form" model="ir.ui.view">
+        <field name="name">neuro.inventory.inspection.form</field>
+        <field name="model">neuro.inventory.inspection</field>
+        <field name="arch" type="xml">
+            <form string="Quality Inspection">
+                <header>
+                    <button name="action_mark_passed"
+                            type="object"
+                            string="Mark Passed"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_failed"
+                            type="object"
+                            string="Mark Failed"
+                            class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,passed,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="location_id"/>
+                            <field name="sample_quantity"/>
+                        </group>
+                        <group>
+                            <field name="inspection_date"/>
+                            <field name="inspector_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes"
+                               placeholder="Record the inspection findings..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_neuro_inventory_inspection_search" model="ir.ui.view">
+        <field name="name">neuro.inventory.inspection.search</field>
+        <field name="model">neuro.inventory.inspection</field>
+        <field name="arch" type="xml">
+            <search string="Quality Inspections">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <filter name="to_inspect" string="To Inspect"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="passed" string="Passed"
+                        domain="[('state', '=', 'passed')]"/>
+                <filter name="failed" string="Failed"
+                        domain="[('state', '=', 'failed')]"/>
+                <group>
+                    <filter name="group_by_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_by_inspector" string="Inspector"
+                            context="{'group_by': 'inspector_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_neuro_inventory_inspections" model="ir.actions.act_window">
+        <field name="name">Quality Inspections</field>
+        <field name="res_model">neuro.inventory.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_neuro_inventory_inspection_search"/>
+    </record>
+
+    <record id="view_neuro_inventory_adjustment_form" model="ir.ui.view">
+        <field name="name">neuro.inventory.adjustment.form</field>
+        <field name="model">neuro.inventory.adjustment</field>
+        <field name="arch" type="xml">
+            <form string="Adjust Stock Quantity">
+                <group>
+                    <field name="product_id"/>
+                    <field name="location_id"/>
+                    <field name="lot_id"/>
+                    <field name="package_id"/>
+                    <field name="owner_id"/>
+                    <field name="counted_quantity"/>
+                </group>
+                <footer>
+                    <button name="action_apply"
+                            type="object"
+                            string="Apply Adjustment"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_neuro_inventory_adjustment" model="ir.actions.act_window">
+        <field name="name">Adjust Stock Quantity</field>
+        <field name="res_model">neuro.inventory.adjustment</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
