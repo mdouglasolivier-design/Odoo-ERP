@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_inventory_root"
+              name="Inventory"
+              sequence="30"
+              groups="inventory.group_inventory_user"/>
+    <menuitem id="menu_inventory_items"
+              name="Items"
+              parent="menu_inventory_root"
+              action="action_inventory_items"
+              sequence="10"
+              groups="inventory.group_inventory_user"/>
+</odoo>
