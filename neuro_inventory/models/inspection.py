@@ -4,7 +4,7 @@ from odoo.exceptions import UserError, ValidationError
 
 class InventoryInspection(models.Model):
     _name = "neuro.inventory.inspection"
-    _description = "Inventory Quality Inspection"
+    _description = "Xpat Inventory Quality Inspection"
     _order = "inspection_date desc, id desc"
     _check_company_auto = True
 

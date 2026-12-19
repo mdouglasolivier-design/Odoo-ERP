@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="homepage_neuro_inventory"
+              inherit_id="website.homepage"
+              name="Xpat Inventory Homepage">
+        <xpath expr="//div[@id='wrap']" position="inside">
+            <section class="s_text_block pt48 pb48" data-snippet="s_text_block">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <h1>Xpat Inventory</h1>
+                            <p class="lead">
+                                Manage stock, product handling, and quality inspections.
+                            </p>
+                        </div>
+                        <div class="col-lg-4 text-lg-end">
+                            <a class="btn btn-primary btn-lg" href="/web">
+                                Open Xpat Inventory
+                            </a>
+                            <p class="mt-2 mb-0">
+                                Authorized users will be asked to sign in.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+    </template>
+</odoo>

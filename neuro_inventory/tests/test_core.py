@@ -1,9 +1,10 @@
-from odoo.tests import TransactionCase, tagged
+from odoo import Command
 from odoo.exceptions import ValidationError
+from odoo.tests import TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestNeuroInventory(TransactionCase):
+class TestXpatInventory(TransactionCase):
     def test_inventory_metadata_defaults(self):
         product = self.env["product.template"].create({"name": "Test Product"})
 
@@ -82,3 +83,149 @@ class TestNeuroInventory(TransactionCase):
             limit=1,
         )
         self.assertEqual(quant.quantity, 6)
+
+    def test_inventory_request_approval_creates_native_transfer(self):
+        warehouse = self.env.ref("stock.warehouse0")
+        destination = self.env["stock.location"].create(
+            {
+                "name": "Xpat Request Destination",
+                "location_id": warehouse.view_location_id.id,
+                "usage": "internal",
+                "company_id": warehouse.company_id.id,
+            }
+        )
+        product = self.env["product.template"].create(
+            {"name": "Requested Product", "is_storable": True}
+        ).product_variant_id
+        request = self.env["xpat.inventory.request"].create(
+            {
+                "warehouse_id": warehouse.id,
+                "source_location_id": warehouse.lot_stock_id.id,
+                "destination_location_id": destination.id,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "product_id": product.id,
+                            "quantity": 3,
+                        }
+                    )
+                ],
+            }
+        )
+
+        request.action_submit()
+        request.action_approve()
+
+        self.assertEqual(request.state, "approved")
+        self.assertEqual(len(request.picking_ids), 1)
+        self.assertEqual(
+            request.picking_ids.xpat_inventory_request_id,
+            request,
+        )
+        self.assertEqual(
+            request.line_ids.move_ids.product_uom_qty,
+            3,
+        )
+
+    def test_count_session_applies_count_through_stock_quants(self):
+        location = self.env.ref("stock.stock_location_stock")
+        product = self.env["product.template"].create(
+            {"name": "Cycle Count Product", "is_storable": True}
+        ).product_variant_id
+        session = self.env["xpat.stock.count.session"].create(
+            {
+                "warehouse_id": location.warehouse_id.id,
+                "location_id": location.id,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "product_id": product.id,
+                            "counted_quantity": 4,
+                            "counted": True,
+                        }
+                    )
+                ],
+            }
+        )
+
+        session.action_start()
+        session.action_validate()
+
+        self.assertEqual(session.state, "done")
+        quant = self.env["stock.quant"].search(
+            [
+                ("product_id", "=", product.id),
+                ("location_id", "=", location.id),
+                ("lot_id", "=", False),
+                ("package_id", "=", False),
+                ("owner_id", "=", False),
+            ],
+            limit=1,
+        )
+        self.assertEqual(quant.quantity, 4)
+
+    def test_inventory_alert_detects_quantity_below_product_minimum(self):
+        location = self.env.ref("stock.stock_location_stock")
+        product = self.env["product.template"].create(
+            {
+                "name": "Low Stock Product",
+                "is_storable": True,
+                "xpat_minimum_quantity": 5,
+            }
+        ).product_variant_id
+        self.env["stock.quant"]._update_available_quantity(
+            product,
+            location,
+            2,
+        )
+        alert = self.env["xpat.inventory.alert"].create(
+            {
+                "product_id": product.id,
+                "location_id": location.id,
+            }
+        )
+
+        alert.action_check_stock()
+
+        self.assertEqual(alert.current_quantity, 2)
+        self.assertTrue(alert.is_below_minimum)
+        self.assertEqual(alert.state, "open")
+
+    def test_inventory_user_only_sees_xpat_inventory_menus(self):
+        user = self.env["res.users"].with_context(no_reset_password=True).create(
+            {
+                "name": "Xpat Inventory User",
+                "login": "xpat_inventory_test_user",
+                "group_ids": [
+                    Command.set(
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref(
+                                "neuro_inventory.group_neuro_inventory_user"
+                            ).id,
+                        ]
+                    )
+                ],
+            }
+        )
+        menus = self.env["ir.ui.menu"].with_user(user)
+        visible_menu_ids = menus._visible_menu_ids()
+        inventory_menu_ids = set(
+            menus.sudo()
+            .search(
+                [
+                    (
+                        "id",
+                        "child_of",
+                        self.env.ref("neuro_inventory.menu_neuro_inventory_root").id,
+                    )
+                ]
+            )
+            .ids
+        )
+
+        self.assertIn(
+            self.env.ref("neuro_inventory.menu_neuro_inventory_root").id,
+            visible_menu_ids,
+        )
+        self.assertTrue(set(visible_menu_ids).issubset(inventory_menu_ids))

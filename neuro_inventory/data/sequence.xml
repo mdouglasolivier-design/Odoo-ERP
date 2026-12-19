@@ -2,9 +2,23 @@
 <odoo>
     <data noupdate="1">
         <record id="sequence_neuro_inventory_inspection" model="ir.sequence">
-            <field name="name">NEURO Inventory Inspection</field>
+            <field name="name">Xpat Inventory Inspection</field>
             <field name="code">neuro.inventory.inspection</field>
             <field name="prefix">NINSP/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="sequence_xpat_inventory_request" model="ir.sequence">
+            <field name="name">Xpat Inventory Request</field>
+            <field name="code">xpat.inventory.request</field>
+            <field name="prefix">XREQ/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="sequence_xpat_stock_count_session" model="ir.sequence">
+            <field name="name">Xpat Stock Count Session</field>
+            <field name="code">xpat.stock.count.session</field>
+            <field name="prefix">XCOUNT/%(year)s/</field>
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>

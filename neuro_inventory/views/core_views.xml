@@ -128,4 +128,260 @@
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
+
+    <record id="view_xpat_inventory_request_list" model="ir.ui.view">
+        <field name="name">xpat.inventory.request.list</field>
+        <field name="model">xpat.inventory.request</field>
+        <field name="arch" type="xml">
+            <list string="Inventory Requests"
+                  decoration-info="state == 'submitted'"
+                  decoration-success="state == 'done'"
+                  decoration-muted="state in ('cancelled', 'rejected')">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="warehouse_id"/>
+                <field name="requested_by_id"/>
+                <field name="source_location_id" optional="hide"/>
+                <field name="destination_location_id" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_xpat_inventory_request_form" model="ir.ui.view">
+        <field name="name">xpat.inventory.request.form</field>
+        <field name="model">xpat.inventory.request</field>
+        <field name="arch" type="xml">
+            <form string="Inventory Request">
+                <header>
+                    <button name="action_submit" type="object" string="Submit"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'submitted'"
+                            groups="neuro_inventory.group_neuro_inventory_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state != 'submitted'"
+                            groups="neuro_inventory.group_neuro_inventory_manager"/>
+                    <button name="action_mark_done" type="object" string="Mark Done"
+                            invisible="state != 'approved'"
+                            groups="neuro_inventory.group_neuro_inventory_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'submitted', 'rejected', 'approved')"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,submitted,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="source_location_id" readonly="state != 'draft'"/>
+                            <field name="destination_location_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="request_date" readonly="state != 'draft'"/>
+                            <field name="requested_by_id" readonly="state != 'draft'"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approval_date" invisible="not approval_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="product_uom_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Transfers">
+                            <field name="picking_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="scheduled_date"/>
+                                    <field name="picking_type_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="reason" readonly="state != 'draft'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_xpat_inventory_request_search" model="ir.ui.view">
+        <field name="name">xpat.inventory.request.search</field>
+        <field name="model">xpat.inventory.request</field>
+        <field name="arch" type="xml">
+            <search string="Inventory Requests">
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <field name="requested_by_id"/>
+                <filter name="my_requests" string="My Requests"
+                        domain="[('requested_by_id', '=', uid)]"/>
+                <filter name="to_approve" string="To Approve"
+                        domain="[('state', '=', 'submitted')]"/>
+                <group>
+                    <filter name="group_by_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_by_warehouse" string="Warehouse"
+                            context="{'group_by': 'warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_xpat_inventory_requests" model="ir.actions.act_window">
+        <field name="name">Inventory Requests</field>
+        <field name="res_model">xpat.inventory.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_xpat_inventory_request_search"/>
+    </record>
+
+    <record id="view_xpat_stock_count_session_list" model="ir.ui.view">
+        <field name="name">xpat.stock.count.session.list</field>
+        <field name="model">xpat.stock.count.session</field>
+        <field name="arch" type="xml">
+            <list string="Stock Count Sessions"
+                  decoration-success="state == 'done'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="count_date"/>
+                <field name="warehouse_id"/>
+                <field name="location_id"/>
+                <field name="counted_by_id"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_xpat_stock_count_session_form" model="ir.ui.view">
+        <field name="name">xpat.stock.count.session.form</field>
+        <field name="model">xpat.stock.count.session</field>
+        <field name="arch" type="xml">
+            <form string="Stock Count Session">
+                <header>
+                    <button name="action_start" type="object" string="Start Counting"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object" string="Validate Count"
+                            class="btn-primary" invisible="state != 'in_progress'"
+                            groups="neuro_inventory.group_neuro_inventory_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'in_progress')"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="count_date" readonly="state != 'draft'"/>
+                            <field name="counted_by_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'in_progress'">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="package_id"/>
+                            <field name="owner_id"/>
+                            <field name="theoretical_quantity" readonly="1"/>
+                            <field name="counted_quantity"/>
+                            <field name="difference" readonly="1"/>
+                            <field name="counted"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="notes" readonly="state not in ('draft', 'in_progress')"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_xpat_stock_count_sessions" model="ir.actions.act_window">
+        <field name="name">Stock Count Sessions</field>
+        <field name="res_model">xpat.stock.count.session</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_xpat_inventory_alert_list" model="ir.ui.view">
+        <field name="name">xpat.inventory.alert.list</field>
+        <field name="model">xpat.inventory.alert</field>
+        <field name="arch" type="xml">
+            <list string="Inventory Alerts"
+                  decoration-danger="is_below_minimum"
+                  decoration-success="state == 'resolved'">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="current_quantity"/>
+                <field name="minimum_quantity"/>
+                <field name="is_below_minimum" widget="boolean"/>
+                <field name="check_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_xpat_inventory_alert_form" model="ir.ui.view">
+        <field name="name">xpat.inventory.alert.form</field>
+        <field name="model">xpat.inventory.alert</field>
+        <field name="arch" type="xml">
+            <form string="Inventory Alert">
+                <header>
+                    <button name="action_check_stock" type="object"
+                            string="Check Stock" class="btn-primary"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="open,resolved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="location_id"/>
+                            <field name="warehouse_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="current_quantity" readonly="1"/>
+                            <field name="minimum_quantity" readonly="1"/>
+                            <field name="is_below_minimum" readonly="1"/>
+                            <field name="check_date"/>
+                        </group>
+                    </group>
+                    <field name="notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_xpat_inventory_alerts" model="ir.actions.act_window">
+        <field name="name">Inventory Alerts</field>
+        <field name="res_model">xpat.inventory.alert</field>
+        <field name="view_mode">list,form</field>
+    </record>
 </odoo>

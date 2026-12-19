@@ -4,7 +4,7 @@ from odoo.exceptions import UserError, ValidationError
 
 class InventoryStockAdjustment(models.TransientModel):
     _name = "neuro.inventory.adjustment"
-    _description = "NEURO Inventory Stock Adjustment"
+    _description = "Xpat Inventory Stock Adjustment"
 
     product_id = fields.Many2one(
         "product.product",

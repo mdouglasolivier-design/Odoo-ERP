@@ -6,12 +6,13 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="NEURO Inventory"
+                <page string="Xpat Inventory"
                       name="neuro_inventory">
                     <group>
                         <group string="Storage Configuration">
                             <field name="neuro_storage_class"/>
                             <field name="neuro_requires_quality_check"/>
+                            <field name="xpat_minimum_quantity"/>
                         </group>
                         <group string="Handling Information">
                             <field name="neuro_handling_instructions"

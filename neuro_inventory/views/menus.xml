@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_neuro_inventory_root"
-              name="NEURO Inventory"
+              name="Xpat Inventory"
               sequence="35"
               groups="neuro_inventory.group_neuro_inventory_user"/>
     <menuitem id="menu_neuro_inventory_inspections"
@@ -10,10 +10,28 @@
               action="action_neuro_inventory_inspections"
               sequence="10"
               groups="neuro_inventory.group_neuro_inventory_user"/>
+    <menuitem id="menu_xpat_inventory_requests"
+              name="Inventory Requests"
+              parent="menu_neuro_inventory_root"
+              action="action_xpat_inventory_requests"
+              sequence="20"
+              groups="neuro_inventory.group_neuro_inventory_user"/>
+    <menuitem id="menu_xpat_stock_count_sessions"
+              name="Stock Count Sessions"
+              parent="menu_neuro_inventory_root"
+              action="action_xpat_stock_count_sessions"
+              sequence="30"
+              groups="neuro_inventory.group_neuro_inventory_user"/>
+    <menuitem id="menu_xpat_inventory_alerts"
+              name="Inventory Alerts"
+              parent="menu_neuro_inventory_root"
+              action="action_xpat_inventory_alerts"
+              sequence="40"
+              groups="neuro_inventory.group_neuro_inventory_user"/>
     <menuitem id="menu_neuro_inventory_adjustment"
               name="Adjust Stock Quantity"
               parent="menu_neuro_inventory_root"
               action="action_neuro_inventory_adjustment"
-              sequence="20"
+              sequence="50"
               groups="neuro_inventory.group_neuro_inventory_user"/>
 </odoo>
