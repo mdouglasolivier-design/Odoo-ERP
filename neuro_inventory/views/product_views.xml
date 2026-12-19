@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_product_template_form_neuro_inventory" model="ir.ui.view">
-        <field name="name">product.template.form.neuro.inventory</field>
+    <record id="view_product_template_form_xpat_inventory" model="ir.ui.view">
+        <field name="name">product.template.form.xpat.inventory</field>
         <field name="model">product.template</field>
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="Xpat Inventory"
-                      name="neuro_inventory">
+                <page string="Xpat Inventory" name="neuro_inventory">
                     <group>
                         <group string="Storage Configuration">
                             <field name="neuro_storage_class"/>

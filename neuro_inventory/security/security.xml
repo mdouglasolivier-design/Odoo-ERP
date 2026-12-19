@@ -9,7 +9,8 @@
     <record id="group_neuro_inventory_manager" model="res.groups">
         <field name="name">Xpat Inventory Manager</field>
         <field name="implied_ids"
-               eval="[(4, ref('neuro_inventory.group_neuro_inventory_user'))]"/>
+               eval="[(4, ref('neuro_inventory.group_neuro_inventory_user')),
+                      (4, ref('stock.group_stock_manager'))]"/>
     </record>
 
     <record id="rule_neuro_inventory_inspection_company" model="ir.rule">

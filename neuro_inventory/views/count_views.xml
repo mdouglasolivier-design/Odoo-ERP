@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_xpat_stock_count_session_list" model="ir.ui.view">
+        <field name="name">xpat.stock.count.session.list</field>
+        <field name="model">xpat.stock.count.session</field>
+        <field name="arch" type="xml">
+            <list string="Stock Count Sessions"
+                  decoration-success="state == 'done'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="count_date"/>
+                <field name="warehouse_id"/>
+                <field name="location_id"/>
+                <field name="counted_by_id"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_xpat_stock_count_session_form" model="ir.ui.view">
+        <field name="name">xpat.stock.count.session.form</field>
+        <field name="model">xpat.stock.count.session</field>
+        <field name="arch" type="xml">
+            <form string="Stock Count Session">
+                <header>
+                    <button name="action_start" type="object" string="Start Counting"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object" string="Validate Count"
+                            class="btn-primary" invisible="state != 'in_progress'"
+                            groups="neuro_inventory.group_neuro_inventory_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'in_progress')"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="count_date" readonly="state != 'draft'"/>
+                            <field name="counted_by_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'in_progress'">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="package_id"/>
+                            <field name="owner_id"/>
+                            <field name="theoretical_quantity" readonly="1"/>
+                            <field name="counted_quantity"/>
+                            <field name="difference" readonly="1"/>
+                            <field name="counted"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="notes" readonly="state not in ('draft', 'in_progress')"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_xpat_stock_count_sessions" model="ir.actions.act_window">
+        <field name="name">Stock Count Sessions</field>
+        <field name="res_model">xpat.stock.count.session</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

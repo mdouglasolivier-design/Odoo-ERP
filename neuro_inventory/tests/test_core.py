@@ -5,6 +5,24 @@ from odoo.tests import TransactionCase, tagged
 
 @tagged("post_install", "-at_install")
 class TestXpatInventory(TransactionCase):
+    def _create_inventory_manager(self):
+        return self.env["res.users"].with_context(no_reset_password=True).create(
+            {
+                "name": "Xpat Inventory Manager",
+                "login": "xpat_inventory_manager_test",
+                "group_ids": [
+                    Command.set(
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref(
+                                "neuro_inventory.group_neuro_inventory_manager"
+                            ).id,
+                        ]
+                    )
+                ],
+            }
+        )
+
     def test_inventory_metadata_defaults(self):
         product = self.env["product.template"].create({"name": "Test Product"})
 
@@ -114,7 +132,7 @@ class TestXpatInventory(TransactionCase):
         )
 
         request.action_submit()
-        request.action_approve()
+        request.with_user(self._create_inventory_manager()).action_approve()
 
         self.assertEqual(request.state, "approved")
         self.assertEqual(len(request.picking_ids), 1)
@@ -149,7 +167,7 @@ class TestXpatInventory(TransactionCase):
         )
 
         session.action_start()
-        session.action_validate()
+        session.with_user(self._create_inventory_manager()).action_validate()
 
         self.assertEqual(session.state, "done")
         quant = self.env["stock.quant"].search(
@@ -229,3 +247,35 @@ class TestXpatInventory(TransactionCase):
             visible_menu_ids,
         )
         self.assertTrue(set(visible_menu_ids).issubset(inventory_menu_ids))
+        self.assertTrue(
+            {
+                self.env.ref("neuro_inventory.menu_xpat_stock_transfers").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_receipts").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_deliveries").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_physical_inventory").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_product_catalog").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_on_hand").id,
+                self.env.ref("neuro_inventory.menu_xpat_custom_workflows").id,
+            }.issubset(visible_menu_ids)
+        )
+        self.assertNotIn(
+            self.env.ref("neuro_inventory.menu_xpat_stock_configuration").id,
+            visible_menu_ids,
+        )
+
+    def test_inventory_manager_sees_native_stock_configuration_menus(self):
+        manager = self._create_inventory_manager()
+        visible_menu_ids = self.env["ir.ui.menu"].with_user(manager)._visible_menu_ids()
+
+        self.assertTrue(
+            {
+                self.env.ref("neuro_inventory.menu_xpat_stock_configuration").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_warehouses").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_locations").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_operation_types").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_replenishment").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_reordering_rules").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_reporting").id,
+                self.env.ref("neuro_inventory.menu_xpat_stock_moves_analysis").id,
+            }.issubset(visible_menu_ids)
+        )
